@@ -1,20 +1,408 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Bristol.ViewModels"
+        xmlns:svc="using:Bristol.Services"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d"
         x:Class="Bristol.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
+        Width="1360"
+        Height="880"
+        MinWidth="1180"
+        MinHeight="760"
         Icon="/Assets/avalonia-logo.ico"
-        Title="Bristol">
+        Title="Учет продаж магазина">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
+        <vm:MainWindowViewModel />
     </Design.DataContext>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Window.Styles>
+        <Style Selector="Window">
+            <Setter Property="Background" Value="#1B0D10" />
+            <Setter Property="Foreground" Value="#2A161A" />
+        </Style>
+        <Style Selector="TextBlock">
+            <Setter Property="Foreground" Value="#2A161A" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#F7F1E8" />
+            <Setter Property="BorderBrush" Value="#D9C5A1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="18" />
+            <Setter Property="Padding" Value="18" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style Selector="TextBlock.section-title">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#5A0E17" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style Selector="TextBlock.metric-value">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#241216" />
+        </Style>
+        <Style Selector="TextBlock.list-primary">
+            <Setter Property="Foreground" Value="#2A161A" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="TextBlock.list-secondary">
+            <Setter Property="Foreground" Value="#7A4B37" />
+        </Style>
+        <Style Selector="TextBlock.list-value">
+            <Setter Property="Foreground" Value="#3B2328" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="Background" Value="#8F1D2C" />
+            <Setter Property="Foreground" Value="#FFF8F1" />
+            <Setter Property="BorderBrush" Value="#5A0E17" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#A82636" />
+        </Style>
+        <Style Selector="TextBox, ComboBox, DatePicker">
+            <Setter Property="Background" Value="#FFFDFC" />
+            <Setter Property="BorderBrush" Value="#D2B48C" />
+            <Setter Property="Foreground" Value="#2B171B" />
+        </Style>
+        <Style Selector="TabControl">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="Foreground" Value="#F5EADD" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+        </Style>
+    </Window.Styles>
 
+    <Grid RowDefinitions="Auto,*" Background="#1B0D10">
+        <Border Padding="24">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#2C0F14" Offset="0" />
+                    <GradientStop Color="#7E1624" Offset="0.55" />
+                    <GradientStop Color="#B12A38" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="6">
+                    <Border Background="#F7F1E8" CornerRadius="28" Padding="14,8" HorizontalAlignment="Left">
+                        <TextBlock FontSize="16" FontWeight="Bold" Foreground="#8F1D2C"
+                                   Text="Б  Бристоль" />
+                    </Border>
+                    <TextBlock FontSize="28" FontWeight="Bold" Foreground="White"
+                               Text="Учет продаж магазина «Бристоль»" />
+                    <TextBlock Foreground="#F8D9C9"
+                               Text="Система для магазина у дома: ассортимент, продажи, поставки, сотрудники и выручка" />
+                </StackPanel>
+                <Border Grid.Column="1" Background="#2E1217" CornerRadius="14" Padding="16,10" BorderBrush="#D9C5A1" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Foreground="#E9CFA7" Text="Статус" />
+                        <TextBlock Width="320" TextWrapping="Wrap" Foreground="White" Text="{Binding StatusMessage}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1">
+            <StackPanel Margin="24" Spacing="0">
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="14">
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Text="Всего товаров" Foreground="#6B4C3B" />
+                            <TextBlock Classes="metric-value" Text="{Binding TotalProductsCount}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="card">
+                        <StackPanel>
+                            <TextBlock Text="Низкий остаток" Foreground="#6B4C3B" />
+                            <TextBlock Classes="metric-value" Text="{Binding LowStockCount}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Classes="card">
+                        <StackPanel>
+                            <TextBlock Text="Выручка за период" Foreground="#6B4C3B" />
+                            <TextBlock Classes="metric-value" Text="{Binding PeriodRevenue, StringFormat='{}{0:C}'}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <TabControl>
+                    <TabItem Header="Товары">
+                        <Grid ColumnDefinitions="380,*" ColumnSpacing="18" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Border Classes="card">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="section-title" Text="Поиск товаров" />
+                                        <TextBox Watermark="Название, артикул или категория"
+                                                 Text="{Binding SearchText, Mode=TwoWay}" />
+                                        <Button Content="Найти"
+                                                Command="{Binding SearchCommand}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="section-title" Text="Новый товар" />
+                                        <TextBox Watermark="Название" Text="{Binding NewProductName, Mode=TwoWay}" />
+                                        <TextBox Watermark="Артикул" Text="{Binding NewProductSku, Mode=TwoWay}" />
+                                        <ComboBox ItemsSource="{Binding Categories}"
+                                                  SelectedItem="{Binding SelectedCategory, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:LookupItem">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBox Watermark="Цена продажи" Text="{Binding NewProductPrice, Mode=TwoWay}" />
+                                        <TextBox Watermark="Остаток" Text="{Binding NewProductStock, Mode=TwoWay}" />
+                                        <TextBox Watermark="Минимальный остаток" Text="{Binding NewProductReorderLevel, Mode=TwoWay}" />
+                                        <Button Content="Добавить товар"
+                                                Command="{Binding AddProductCommand}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card">
+                                    <StackPanel>
+                                        <TextBlock Classes="section-title" Text="Контроль остатков" />
+                                        <ItemsControl ItemsSource="{Binding LowStockProducts}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:ProductRow">
+                                                    <Border BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="12" Padding="10" Margin="0,0,0,8">
+                                                        <Grid ColumnDefinitions="*,Auto">
+                                                            <StackPanel>
+                                                                <TextBlock Classes="list-primary" Text="{Binding Name}" />
+                                                                <TextBlock Classes="list-secondary"
+                                                                           Text="{Binding Category}" />
+                                                            </StackPanel>
+                                                            <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                                                <TextBlock Classes="list-value" HorizontalAlignment="Right"
+                                                                           Text="{Binding StockQuantity, StringFormat='Остаток: {0}'}" />
+                                                                <TextBlock Foreground="#B45309" HorizontalAlignment="Right"
+                                                                           Text="{Binding ReorderLevel, StringFormat='Мин: {0}'}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" Classes="card">
+                                <StackPanel>
+                                    <TextBlock Classes="section-title" Text="Каталог товаров" />
+                                    <ItemsControl ItemsSource="{Binding Products}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="svc:ProductRow">
+                                                <Border BorderBrush="#D9C5A1" BorderThickness="0,0,0,1" Padding="0,12">
+                                                    <Grid ColumnDefinitions="2.2*,1.1*,1*,0.9*,0.9*" ColumnSpacing="12">
+                                                        <StackPanel>
+                                                            <TextBlock Classes="list-primary" Text="{Binding Name}" />
+                                                            <TextBlock Classes="list-secondary"
+                                                                       Text="{Binding Sku, StringFormat='Артикул: {0}'}" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="list-secondary"
+                                                                   Text="{Binding Category}" />
+                                                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="list-value"
+                                                                   Text="{Binding UnitPrice, StringFormat='{}{0:C}'}" />
+                                                        <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="list-value"
+                                                                   Text="{Binding StockQuantity}" />
+                                                        <TextBlock Grid.Column="4" VerticalAlignment="Center" Classes="list-value"
+                                                                   Text="{Binding ReorderLevel}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Операции">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="18" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Border Classes="card">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="section-title" Text="Приходная накладная" />
+                                        <TextBox Watermark="Номер накладной" Text="{Binding InvoiceNumber, Mode=TwoWay}" />
+                                        <DatePicker SelectedDate="{Binding InvoiceDate, Mode=TwoWay}" />
+                                        <ComboBox ItemsSource="{Binding Suppliers}"
+                                                  SelectedItem="{Binding SelectedSupplier, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:LookupItem">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox ItemsSource="{Binding Products}"
+                                                  SelectedItem="{Binding SelectedPurchaseProduct, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:ProductRow">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBox Watermark="Количество" Text="{Binding PurchaseQuantity, Mode=TwoWay}" />
+                                        <TextBox Watermark="Закупочная цена" Text="{Binding PurchaseUnitCost, Mode=TwoWay}" />
+                                        <Button Content="Оформить приход"
+                                                Command="{Binding RegisterPurchaseCommand}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card">
+                                    <StackPanel>
+                                        <TextBlock Classes="section-title" Text="Последние накладные" />
+                                        <ItemsControl ItemsSource="{Binding PurchaseInvoices}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:PurchaseInvoiceRow">
+                                                    <Border BorderBrush="#D9C5A1" BorderThickness="0,0,0,1" Padding="0,10">
+                                                        <Grid ColumnDefinitions="1.1*,1*,0.8*,0.8*" ColumnSpacing="10">
+                                                            <StackPanel>
+                                                                <TextBlock Classes="list-primary" Text="{Binding InvoiceNumber}" />
+                                                                <TextBlock Classes="list-secondary"
+                                                                           Text="{Binding SupplierName}" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding InvoiceDate, StringFormat='{}{0:dd.MM.yyyy}'}" />
+                                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding TotalItems, StringFormat='Позиций: {0}'}" />
+                                                            <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding TotalCost, StringFormat='{}{0:C}'}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1">
+                                <Border Classes="card">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="section-title" Text="Регистрация продажи" />
+                                        <ComboBox ItemsSource="{Binding Employees}"
+                                                  SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:LookupItem">
+                                                    <TextBlock Text="{Binding DisplayName}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <ComboBox ItemsSource="{Binding Products}"
+                                                  SelectedItem="{Binding SelectedSaleProduct, Mode=TwoWay}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:ProductRow">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBox Watermark="Количество" Text="{Binding SaleQuantity, Mode=TwoWay}" />
+                                        <Border Background="#F3E1CC" CornerRadius="12" Padding="14">
+                                            <StackPanel>
+                                                <TextBlock Foreground="#8F1D2C" Text="Сумма продажи" />
+                                                <TextBlock FontSize="24" FontWeight="Bold" Foreground="#5A0E17"
+                                                           Text="{Binding CalculatedSaleTotal, StringFormat='{}{0:C}'}" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Button Content="Оформить продажу"
+                                                Command="{Binding RegisterSaleCommand}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card">
+                                    <StackPanel>
+                                        <TextBlock Classes="section-title" Text="Последние продажи" />
+                                        <ItemsControl ItemsSource="{Binding Sales}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="svc:SaleRow">
+                                                    <Border BorderBrush="#D9C5A1" BorderThickness="0,0,0,1" Padding="0,10">
+                                                        <Grid ColumnDefinitions="1.2*,1*,0.8*,0.8*" ColumnSpacing="10">
+                                                            <StackPanel>
+                                                                <TextBlock Classes="list-primary"
+                                                                           Text="{Binding EmployeeName}" />
+                                                                <TextBlock Classes="list-secondary"
+                                                                           Text="{Binding Id, StringFormat='Продажа № {0}'}" />
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding SaleDate, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+                                                            <TextBlock Grid.Column="2" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding TotalItems, StringFormat='Товаров: {0}'}" />
+                                                            <TextBlock Grid.Column="3" VerticalAlignment="Center" Classes="list-value"
+                                                                       Text="{Binding TotalAmount, StringFormat='{}{0:C}'}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <TabItem Header="Выручка">
+                        <Grid ColumnDefinitions="360,*" ColumnSpacing="18" Margin="0,18,0,0">
+                            <StackPanel>
+                                <Border Classes="card">
+                                    <StackPanel Spacing="10">
+                                        <TextBlock Classes="section-title" Text="Период отчета" />
+                                        <DatePicker SelectedDate="{Binding ReportFrom, Mode=TwoWay}" />
+                                        <DatePicker SelectedDate="{Binding ReportTo, Mode=TwoWay}" />
+                                        <Button Content="Построить отчет"
+                                                Command="{Binding BuildRevenueReportCommand}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Classes="card">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Classes="section-title" Text="Итоги" />
+                                        <TextBlock Classes="list-secondary" Text="{Binding PeriodSalesCount, StringFormat='Количество продаж: {0}'}" />
+                                        <TextBlock FontSize="24" FontWeight="Bold" Foreground="#5A0E17"
+                                                   Text="{Binding PeriodRevenue, StringFormat='Итого выручка: {0:C}'}" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <Border Grid.Column="1" Classes="card">
+                                <StackPanel>
+                                    <TextBlock Classes="section-title" Text="Детализация продаж" />
+                                    <ItemsControl ItemsSource="{Binding RevenueSales}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="svc:RevenueSaleRow">
+                                                <Border BorderBrush="#D9C5A1" BorderThickness="0,0,0,1" Padding="0,12">
+                                                    <Grid ColumnDefinitions="0.9*,1.2*,0.8*" ColumnSpacing="12">
+                                                        <TextBlock Classes="list-value" Text="{Binding SaleDate, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" />
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Classes="list-primary" Text="{Binding EmployeeName}" />
+                                                            <TextBlock TextWrapping="Wrap" Classes="list-secondary"
+                                                                       Text="{Binding ItemsDescription}" />
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="2" HorizontalAlignment="Right" Classes="list-value"
+                                                                   Text="{Binding TotalAmount, StringFormat='{}{0:C}'}" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </Window>
